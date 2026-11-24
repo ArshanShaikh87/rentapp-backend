@@ -5,7 +5,7 @@ import jakarta.validation.constraints.*;
 
 public record CreatePropertyRequest(
         @NotNull(message = "Society Id is required")
-        Society societyId,
+        Long societyId,
 
         @NotBlank(message = "Flat number is required")
         @Size(max = 20, message = "Flat number must be 20 characters or less")

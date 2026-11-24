@@ -1,10 +1,6 @@
 package com.arshan.rentapp_backend.exception;
-
-import org.apache.velocity.exception.ResourceNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -13,15 +9,17 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(BadCredentialsException.class)
-    public ResponseEntity<String> handleCredentialsException(BadCredentialsException e){
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid login ID or password");
+    public ResponseEntity<String> handleCredentialsException(BadCredentialsException ex){
+        return ResponseEntity.
+                status(HttpStatus.UNAUTHORIZED)
+                .body(ex.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<String> handleArgumentNotValidException(
-            MethodArgumentNotValidException e) {
+    public ResponseEntity<String> methodArgumentNotValidExceptionHandler(
+            MethodArgumentNotValidException ex) {
 
-        String errorMessage = e.getBindingResult()
+        String errorMessage = ex.getBindingResult()
                 .getFieldErrors()
                 .stream()
                 .map(error -> error.getDefaultMessage())
@@ -34,12 +32,31 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(UsernameNotFoundException.class)
-    public ResponseEntity<String> handleUsernameNotFoundException(UsernameNotFoundException e){
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid Username or Password");
+    public ResponseEntity<String> usernameNotFoundExceptionHandler(UsernameNotFoundException ex){
+        return ResponseEntity
+                .status(HttpStatus.UNAUTHORIZED)
+                .body(ex.getMessage());
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<String>ResourceNotFoundException(ResourceNotFoundException e){
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Resource Not Found");
+    public ResponseEntity<String> ResourceNotFoundExceptionHandler(ResourceNotFoundException ex){
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body(ex.getMessage());
     }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public  ResponseEntity<String> DataIntegrityViolationExceptionHandler(DataIntegrityViolationException ex){
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<String> exceptionHandler(Exception ex){
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ex.getMessage());
+    }
+
 }

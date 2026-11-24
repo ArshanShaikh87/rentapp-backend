@@ -1,19 +1,14 @@
 package com.arshan.rentapp_backend.society;
 
-import com.arshan.rentapp_backend.security.RentAppUserDetails;
+import com.arshan.rentapp_backend.exception.ResourceNotFoundException;
+import com.arshan.rentapp_backend.security.CurrentUserService;
 import com.arshan.rentapp_backend.society.dto.CreateSocietyRequest;
 import com.arshan.rentapp_backend.society.dto.DeleteSocietyResponse;
 import com.arshan.rentapp_backend.society.dto.CreateSocietyResponse;
 import com.arshan.rentapp_backend.society.dto.UpdateSocietyRequest;
 import com.arshan.rentapp_backend.user.RentAppUser;
-import com.arshan.rentapp_backend.user.UserRole;
-import org.apache.velocity.exception.ResourceNotFoundException;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-
 import org.springframework.security.access.AccessDeniedException;
-
 import java.util.List;
 import java.util.Optional;
 
@@ -21,16 +16,16 @@ import java.util.Optional;
 public class SocietyService {
 
     private final SocietyRepository societyRepository;
-
-    public SocietyService(SocietyRepository societyRepository) {
+    private final CurrentUserService currentUserService;
+    public SocietyService(SocietyRepository societyRepository, CurrentUserService currentUserService) {
         this.societyRepository = societyRepository;
+        this.currentUserService = currentUserService;
     }
-
     // Endpoint : POST /api/v1/societies
     public CreateSocietyResponse createSociety(
             CreateSocietyRequest createSocietyRequest) throws AccessDeniedException {
 
-        RentAppUser user = getCurrentUser();
+        RentAppUser user = currentUserService.getCurrentOwner();
 
         Society society = new Society();
         society.setOwner(user);
@@ -46,23 +41,6 @@ public class SocietyService {
         return mapToSocietyResponse(savedSociety);
     }
 
-    // Authentication method for Owner
-    private RentAppUser getCurrentUser() throws AccessDeniedException {
-        Authentication authentication =
-                SecurityContextHolder.getContext().getAuthentication();
-
-        if(authentication == null ||
-                !authentication.isAuthenticated() ||
-                !(authentication.getPrincipal() instanceof RentAppUserDetails rentAppUserDetails)){
-            throw new AccessDeniedException("User is not authenticated");
-        }
-
-        RentAppUser user = rentAppUserDetails.getUser();
-        if (user.getRole() != UserRole.OWNER){
-            throw new AccessDeniedException("Only owners can manage societies");
-        }
-        return user;
-    }
 
     //Mapper method
     private CreateSocietyResponse mapToSocietyResponse(Society society){
@@ -79,7 +57,8 @@ public class SocietyService {
 
     // Endpoint : GET /api/v1/societies
     public List<CreateSocietyResponse> getAllSocieties(){
-            RentAppUser user = getCurrentUser();
+            RentAppUser user = currentUserService.getCurrentOwner();
+        System.out.println("username : "+user);
             List<Society> societies = societyRepository.findByOwnerAndIsActiveTrue(user);
             List<CreateSocietyResponse> societyResp = societies.stream().map(
                     this :: mapToSocietyResponse).toList();
@@ -88,7 +67,8 @@ public class SocietyService {
 
     //Endpoint : GET /api/v1/societies/{id}
     public CreateSocietyResponse getSociety(long id){
-        RentAppUser user = getCurrentUser();
+        RentAppUser user = currentUserService.getCurrentOwner();
+        System.out.println("username : "+user);
         Optional<Society> society = societyRepository.findByIdAndOwnerAndIsActiveTrue(id , user);
         if(society.isPresent()){
             return mapToSocietyResponse(society.get());
@@ -100,7 +80,7 @@ public class SocietyService {
 
     //Endpoint : PUT /api/v1/societies/{id}
     public CreateSocietyResponse updateSociety(long id , UpdateSocietyRequest updateSocietyRequest){
-        RentAppUser user = getCurrentUser();
+        RentAppUser user = currentUserService.getCurrentOwner();
         Optional<Society> existingSociety = societyRepository.findByIdAndOwnerAndIsActiveTrue(id , user);
         if(existingSociety.isEmpty()){
             throw new ResourceNotFoundException("Society Not Found");
@@ -116,10 +96,10 @@ public class SocietyService {
 
     //EndPoint : PATCH  /api/v1/societies/{id}/deactivate
     public DeleteSocietyResponse softDeleteSociety(long id){
-        RentAppUser user = getCurrentUser();
+        RentAppUser user = currentUserService.getCurrentOwner();
         Optional<Society> existingSociety = societyRepository.findByIdAndOwnerAndIsActiveTrue(id, user);
         if(existingSociety.isEmpty()){
-            throw new ResourceNotFoundException("Society Not Found");
+            throw new ResourceNotFoundException("Society not found or inactive");
         }
         Society society = existingSociety.get();
         society.setIsActive(false);

@@ -48,11 +48,11 @@ public class Property {
         this.society = society;
     }
 
-    public Boolean getActive() {
+    public Boolean getisActive() {
         return isActive;
     }
 
-    public void setActive(Boolean active) {
+    public void setisActive(Boolean active) {
         isActive = active;
     }
 
