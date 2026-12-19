@@ -41,4 +41,17 @@ public class CurrentUserService {
 
         return user;
     }
+
+    public RentAppUser getCurrentTenant() {
+
+        RentAppUser user = getCurrentUser();
+
+        if (user.getRole() != UserRole.TENANT) {
+            throw new AccessDeniedException(
+                    "Only tenants can perform this operation"
+            );
+        }
+
+        return user;
+    }
 }

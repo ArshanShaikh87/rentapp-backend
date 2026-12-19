@@ -1,6 +1,7 @@
 package com.arshan.rentapp_backend.config;
 
 import com.arshan.rentapp_backend.security.CustomUserDetailsService;
+import com.arshan.rentapp_backend.security.FirstLoginPasswordFilter;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,6 +14,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
 
@@ -50,6 +52,11 @@ public class SecurityConfig {
                         .logoutSuccessHandler((request, response, authentication) -> {
                             response.setStatus(HttpServletResponse.SC_OK);
                         })
+        );
+
+        http.addFilterBefore(
+                new FirstLoginPasswordFilter(),
+                AuthorizationFilter.class
         );
 
         return http.build();

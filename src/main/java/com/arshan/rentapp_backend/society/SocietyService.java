@@ -58,7 +58,6 @@ public class SocietyService {
     // Endpoint : GET /api/v1/societies
     public List<CreateSocietyResponse> getAllSocieties(){
             RentAppUser user = currentUserService.getCurrentOwner();
-        System.out.println("username : "+user);
             List<Society> societies = societyRepository.findByOwnerAndIsActiveTrue(user);
             List<CreateSocietyResponse> societyResp = societies.stream().map(
                     this :: mapToSocietyResponse).toList();
@@ -68,7 +67,6 @@ public class SocietyService {
     //Endpoint : GET /api/v1/societies/{id}
     public CreateSocietyResponse getSociety(long id){
         RentAppUser user = currentUserService.getCurrentOwner();
-        System.out.println("username : "+user);
         Optional<Society> society = societyRepository.findByIdAndOwnerAndIsActiveTrue(id , user);
         if(society.isPresent()){
             return mapToSocietyResponse(society.get());

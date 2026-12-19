@@ -1,11 +1,15 @@
 package com.arshan.rentapp_backend.auth;
 
+import com.arshan.rentapp_backend.auth.dto.ChangePasswordRequestDto;
 import com.arshan.rentapp_backend.auth.dto.LoginRequest;
 import com.arshan.rentapp_backend.auth.dto.LoginResponse;
+import com.arshan.rentapp_backend.exception.BadCredentialsException;
+import com.arshan.rentapp_backend.security.CurrentUserService;
 import com.arshan.rentapp_backend.security.RentAppUserDetails;
 import com.arshan.rentapp_backend.user.RentAppUser;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.transaction.Transactional;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -14,6 +18,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.stereotype.Service;
 
@@ -21,11 +26,17 @@ import org.springframework.stereotype.Service;
 public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final SecurityContextRepository securityContextRepository;
+    private final CurrentUserService currentUserService;
+    private final PasswordEncoder passwordEncoder;
 
     public AuthService(AuthenticationManager authenticationManager,
-                       SecurityContextRepository securityContextRepository) {
+                       SecurityContextRepository securityContextRepository,
+                       CurrentUserService currentUserService,
+                       PasswordEncoder passwordEncoder) {
         this.authenticationManager = authenticationManager;
         this.securityContextRepository = securityContextRepository;
+        this.currentUserService = currentUserService;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public LoginResponse login(LoginRequest loginRequest,
@@ -77,5 +88,33 @@ public class AuthService {
         return new LoginResponse(
                 user.getId(), user.getLoginId(), user.getRole());
 
+    }
+
+    @Transactional
+    public void changeTenantPassword(ChangePasswordRequestDto request) {
+
+        RentAppUser tenant = currentUserService.getCurrentTenant();
+
+        if (!passwordEncoder.matches(
+                request.currentPassword(),
+                tenant.getPasswordHash())) {
+
+            throw new BadCredentialsException("Current password is incorrect");
+        }
+
+        if (passwordEncoder.matches(
+                request.newPassword(),
+                tenant.getPasswordHash())) {
+
+            throw new IllegalArgumentException(
+                    "New password must be different from current password"
+            );
+        }
+
+        tenant.setPasswordHash(
+                passwordEncoder.encode(request.newPassword())
+        );
+
+        tenant.setMustChangePassword(false);
     }
 }

@@ -59,4 +59,17 @@ public class GlobalExceptionHandler {
                 .body(ex.getMessage());
     }
 
+    @ExceptionHandler(EmailAlreadyRegisterException.class)
+    public ResponseEntity<String> emailAlreadyRegisterExceptionHandler(EmailAlreadyRegisterException ex){
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(TenantNotFoundException.class)
+    public ResponseEntity<String> tenantNotFoundExceptionHandler(TenantNotFoundException ex){
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ex.getMessage());
+    }
+
 }
