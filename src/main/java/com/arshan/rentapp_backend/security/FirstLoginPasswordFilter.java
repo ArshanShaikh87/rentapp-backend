@@ -49,13 +49,13 @@ public class FirstLoginPasswordFilter extends OncePerRequestFilter {
                             && (requestUri.equals("/api/v1/auth/change-password")
                             || requestUri.equals("/api/v1/auth/logout")))
                             || ("GET".equals(method)
-                            && requestUri.equals("/api/v1/auth/csrf"));
+                            && (requestUri.equals("/api/v1/auth/csrf")
+                            || requestUri.equals("/api/v1/auth/me")));
 
             if (isTenant && mustChangePassword && !allowedEndpoint) {
-                response.sendError(
-                        HttpServletResponse.SC_FORBIDDEN,
-                        "Password change required before accessing this resource"
-                );
+                response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                response.setContentType("text/plain;charset=UTF-8");
+                response.getWriter().write("Please set a new password to continue.");
                 return;
             }
         }

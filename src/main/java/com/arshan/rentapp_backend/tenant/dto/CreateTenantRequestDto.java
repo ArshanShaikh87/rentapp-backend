@@ -5,11 +5,11 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 
 public record CreateTenantRequestDto(
-        @NotBlank
+        @NotBlank(message = "Full name is required")
         String fullName,
-        @NotBlank @Email
+        @NotBlank(message = "Email is required") @Email
         String email,
-        @NotBlank
+        @NotBlank(message = "Phone number is required")
         @Pattern(
                 regexp = "^\\+[1-9][0-9]{7,14}$",
                 message = "Enter a valid phone number with country code"

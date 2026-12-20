@@ -57,7 +57,10 @@ public class TenantMapper {
                 tenant.getFullName(),
                 tenant.getEmail(),
                 tenant.getPhoneNo(),
-                tenant.getUser().getIsActive()
+                tenant.getUser().getIsActive(),
+                tenant.getEmergencyContactName(),
+                tenant.getEmergencyContactRelationship(),
+                tenant.getEmergencyContactPhone()
         );
     }
 

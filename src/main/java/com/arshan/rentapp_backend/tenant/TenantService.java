@@ -223,4 +223,13 @@ public class TenantService {
                 "Tenant password reset successfully. Share the temporary password securely."
         );
     }
+
+    @Transactional(readOnly = true)
+    public GetTenantResponseDto getMyProfile() {
+        RentAppUser tenantUser = currentUserService.getCurrentTenant();
+        TenantDetails tenant = tenantRepository
+                .findByUser_Id(tenantUser.getId())
+                .orElseThrow(() -> new TenantNotFoundException("Tenant profile not found"));
+        return tenantMapper.toGetTenantResponse(tenant);
+    }
 }

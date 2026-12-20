@@ -9,7 +9,8 @@ import com.arshan.rentapp_backend.security.RentAppUserDetails;
 import com.arshan.rentapp_backend.user.RentAppUser;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.transaction.Transactional;
+import com.arshan.rentapp_backend.user.UserRepository;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -28,15 +29,18 @@ public class AuthService {
     private final SecurityContextRepository securityContextRepository;
     private final CurrentUserService currentUserService;
     private final PasswordEncoder passwordEncoder;
+    private final UserRepository userRepository;
 
     public AuthService(AuthenticationManager authenticationManager,
                        SecurityContextRepository securityContextRepository,
                        CurrentUserService currentUserService,
-                       PasswordEncoder passwordEncoder) {
+                       PasswordEncoder passwordEncoder,
+                       UserRepository userRepository) {
         this.authenticationManager = authenticationManager;
         this.securityContextRepository = securityContextRepository;
         this.currentUserService = currentUserService;
         this.passwordEncoder = passwordEncoder;
+        this.userRepository = userRepository;
     }
 
     public LoginResponse login(LoginRequest loginRequest,
@@ -57,7 +61,7 @@ public class AuthService {
                 (RentAppUserDetails) authenticated.getPrincipal();
         RentAppUser user = userDetails.getUser();
         LoginResponse loginResponse = new LoginResponse(
-                user.getId(),user.getLoginId(),user.getRole());
+                user.getId(),user.getLoginId(),user.getRole(), user.getMustChangePassword());
 
         SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(authenticated);
@@ -86,14 +90,17 @@ public class AuthService {
 
         RentAppUser user = userDetails.getUser();
         return new LoginResponse(
-                user.getId(), user.getLoginId(), user.getRole());
+                user.getId(), user.getLoginId(), user.getRole(), user.getMustChangePassword());
 
     }
 
     @Transactional
     public void changeTenantPassword(ChangePasswordRequestDto request) {
 
-        RentAppUser tenant = currentUserService.getCurrentTenant();
+        // Session wala user detached hota hai, isliye sirf uski id lekar DB se fresh load karo.
+        RentAppUser sessionUser = currentUserService.getCurrentTenant();
+        RentAppUser tenant = userRepository.findById(sessionUser.getId())
+                .orElseThrow(() -> new BadCredentialsException("User not found"));
 
         if (!passwordEncoder.matches(
                 request.currentPassword(),
@@ -111,10 +118,8 @@ public class AuthService {
             );
         }
 
-        tenant.setPasswordHash(
-                passwordEncoder.encode(request.newPassword())
-        );
-
+        tenant.setPasswordHash(passwordEncoder.encode(request.newPassword()));
         tenant.setMustChangePassword(false);
+        userRepository.save(tenant);
     }
 }

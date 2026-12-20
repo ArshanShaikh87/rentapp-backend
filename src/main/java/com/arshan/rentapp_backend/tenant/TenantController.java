@@ -83,4 +83,9 @@ public class TenantController {
                 tenantService.resetTenantPassword(tenantId)
         );
     }
+
+    @GetMapping("/me")
+    public ResponseEntity<GetTenantResponseDto> getMyProfile() {
+        return ResponseEntity.ok(tenantService.getMyProfile());
+    }
 }

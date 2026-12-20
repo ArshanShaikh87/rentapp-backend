@@ -37,6 +37,17 @@ public class SecurityConfig {
 
         http.csrf(csrf -> csrf.spa());
 
+        http.exceptionHandling(ex -> ex
+                .authenticationEntryPoint((request, response, e) ->
+                        writeError(response, 401, "Please log in to continue."))
+                .accessDeniedHandler((request, response, e) -> {
+                    if (e instanceof org.springframework.security.web.csrf.CsrfException) {
+                        writeError(response, 403, "Your session has expired. Please refresh the page and try again.");
+                    } else {
+                        writeError(response, 403, "You don't have permission to do this.");
+                    }
+                }));
+
         http.cors(Customizer.withDefaults());
 
         http.securityContext(securityContext ->
@@ -78,5 +89,12 @@ public class SecurityConfig {
     @Bean
     public SecurityContextRepository getSecurityContextRepository(){
         return new HttpSessionSecurityContextRepository();
+    }
+
+    private static void writeError(HttpServletResponse response, int status, String message)
+            throws java.io.IOException {
+        response.setStatus(status);
+        response.setContentType("text/plain;charset=UTF-8");
+        response.getWriter().write(message);
     }
 }

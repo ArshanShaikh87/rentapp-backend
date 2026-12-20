@@ -5,5 +5,8 @@ public record GetTenantResponseDto(
         String fullName,
         String email,
         String phoneNo,
-        Boolean isActive
+        Boolean isActive,
+        String emergencyContactName,
+        String emergencyContactRelationship,
+        String emergencyContactPhone
 ) {}
