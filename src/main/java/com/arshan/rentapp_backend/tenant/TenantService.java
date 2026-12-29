@@ -1,8 +1,11 @@
 package com.arshan.rentapp_backend.tenant;
 
+import com.arshan.rentapp_backend.exception.ConflictException;
 import com.arshan.rentapp_backend.exception.EmailAlreadyRegisterException;
 import com.arshan.rentapp_backend.exception.TenantNotFoundException;
 import com.arshan.rentapp_backend.security.CurrentUserService;
+import com.arshan.rentapp_backend.tenancy.TenancyRepository;
+import com.arshan.rentapp_backend.tenancy.TenancyStatus;
 import com.arshan.rentapp_backend.tenant.dto.*;
 import com.arshan.rentapp_backend.user.RentAppUser;
 import com.arshan.rentapp_backend.user.UserRepository;
@@ -22,18 +25,21 @@ public class TenantService {
     private final CurrentUserService currentUserService;
     private final PasswordEncoder passwordEncoder;
     private final TenantMapper tenantMapper;
+    private final TenancyRepository tenancyRepository;
     private final SecureRandom secureRandom = new SecureRandom();
 
     public TenantService(TenantRepository tenantRepository,
                          UserRepository userRepository,
                          CurrentUserService currentUserService,
                          PasswordEncoder passwordEncoder,
-                         TenantMapper tenantMapper) {
+                         TenantMapper tenantMapper,
+                         TenancyRepository tenancyRepository) {
         this.tenantRepository = tenantRepository;
         this.userRepository = userRepository;
         this.currentUserService = currentUserService;
         this.passwordEncoder = passwordEncoder;
         this.tenantMapper = tenantMapper;
+        this.tenancyRepository = tenancyRepository;
     }
 
     private String generateTemporaryPassword(){
@@ -159,6 +165,10 @@ public class TenantService {
                 );
 
         RentAppUser tenantUser = tenant.getUser();
+
+        if (tenancyRepository.existsByTenant_IdAndStatus(tenant.getId(), TenancyStatus.ACTIVE)) {
+            throw new ConflictException("Close the active tenancy before deactivating this tenant.");
+        }
 
         tenantUser.setIsActive(false);
     }

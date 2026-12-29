@@ -146,4 +146,9 @@ public class GlobalExceptionHandler {
             TenantAlreadyHasActiveTenancyException ex){
         return error(HttpStatus.CONFLICT, ex.getMessage());
     }
+
+    @ExceptionHandler(org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<String> typeMismatch() {
+        return error(HttpStatus.BAD_REQUEST, "Invalid value in the request.");
+    }
 }

@@ -1,11 +1,14 @@
 package com.arshan.rentapp_backend.society;
 
+import com.arshan.rentapp_backend.exception.ConflictException;
 import com.arshan.rentapp_backend.exception.ResourceNotFoundException;
 import com.arshan.rentapp_backend.security.CurrentUserService;
 import com.arshan.rentapp_backend.society.dto.CreateSocietyRequest;
 import com.arshan.rentapp_backend.society.dto.DeleteSocietyResponse;
 import com.arshan.rentapp_backend.society.dto.CreateSocietyResponse;
 import com.arshan.rentapp_backend.society.dto.UpdateSocietyRequest;
+import com.arshan.rentapp_backend.tenancy.TenancyRepository;
+import com.arshan.rentapp_backend.tenancy.TenancyStatus;
 import com.arshan.rentapp_backend.user.RentAppUser;
 import org.springframework.stereotype.Service;
 import org.springframework.security.access.AccessDeniedException;
@@ -17,9 +20,11 @@ public class SocietyService {
 
     private final SocietyRepository societyRepository;
     private final CurrentUserService currentUserService;
-    public SocietyService(SocietyRepository societyRepository, CurrentUserService currentUserService) {
+    private final TenancyRepository tenancyRepository;
+    public SocietyService(SocietyRepository societyRepository, CurrentUserService currentUserService, TenancyRepository tenancyRepository) {
         this.societyRepository = societyRepository;
         this.currentUserService = currentUserService;
+        this.tenancyRepository = tenancyRepository;
     }
     // Endpoint : POST /api/v1/societies
     public CreateSocietyResponse createSociety(
@@ -100,6 +105,9 @@ public class SocietyService {
             throw new ResourceNotFoundException("Society not found or inactive");
         }
         Society society = existingSociety.get();
+        if (tenancyRepository.existsByProperty_Society_IdAndStatus(id, TenancyStatus.ACTIVE)) {
+            throw new ConflictException("Close all active tenancies before deleting this society.");
+        }
         society.setIsActive(false);
         societyRepository.save(society);
         return new DeleteSocietyResponse("Society Deleted Successfully");

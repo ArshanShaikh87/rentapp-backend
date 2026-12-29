@@ -9,6 +9,8 @@ import com.arshan.rentapp_backend.property.mapper.PropertyMapper;
 import com.arshan.rentapp_backend.security.CurrentUserService;
 import com.arshan.rentapp_backend.society.Society;
 import com.arshan.rentapp_backend.society.SocietyRepository;
+import com.arshan.rentapp_backend.tenancy.TenancyRepository;
+import com.arshan.rentapp_backend.tenancy.TenancyStatus;
 import com.arshan.rentapp_backend.user.RentAppUser;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -24,12 +26,15 @@ public class PropertyService {
     private final PropertyRepository propertyRepository;
     private final SocietyRepository societyRepository;
     private final CurrentUserService currentUserService;
+    private final TenancyRepository tenancyRepository;
     public PropertyService(PropertyRepository propertyRepository,
                            SocietyRepository societyRepository,
-                            CurrentUserService currentUserService) {
+                            CurrentUserService currentUserService,
+                           TenancyRepository tenancyRepository) {
      this.propertyRepository = propertyRepository;
      this.societyRepository = societyRepository;
      this.currentUserService = currentUserService;
+     this.tenancyRepository = tenancyRepository;
     }
 
     public PropertyResponse createProperty(CreatePropertyRequest createPropertyRequest) {
@@ -104,6 +109,10 @@ public class PropertyService {
         if(getProperty == null || getProperty.getisActive() == false ){
             throw new ResourceNotFoundException("Property not found");
         }
+        if (tenancyRepository.existsByProperty_IdAndStatus(id, TenancyStatus.ACTIVE)) {
+            throw new ConflictException("Close the active tenancy before deleting this property.");
+        }
+
         getProperty.setisActive(false);
         propertyRepository.save(getProperty);
         return new DeactivatePropertyDto("Property Deleted Successfully");

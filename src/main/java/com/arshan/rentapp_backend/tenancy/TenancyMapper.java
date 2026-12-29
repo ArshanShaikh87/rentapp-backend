@@ -7,15 +7,17 @@ import org.springframework.stereotype.Component;
 @Component
 public class TenancyMapper {
 
-    public TenancyResponseDto mapToResponse(Tenancy tenancy){
+    public TenancyResponseDto mapToResponse(Tenancy tenancy) {
         return new TenancyResponseDto(
                 tenancy.getId(),
                 tenancy.getTenant().getId(),
                 tenancy.getTenant().getFullName(),
                 tenancy.getProperty().getId(),
                 tenancy.getProperty().getPropertyNumber(),
+                tenancy.getProperty().getSociety().getName(),
                 tenancy.getStartDate(),
                 tenancy.getEndDate(),
+                tenancy.getEndReason(),
                 tenancy.getMonthlyRent(),
                 tenancy.getSecurityDeposit(),
                 tenancy.getRentDueDay(),

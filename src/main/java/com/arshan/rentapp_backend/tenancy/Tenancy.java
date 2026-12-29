@@ -83,6 +83,10 @@ public class Tenancy {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
+    @Size(max = 500)
+    @Column(name = "end_reason", length = 500)
+    private String endReason;
+
     @PrePersist
     protected void onCreate() {
         LocalDateTime now = LocalDateTime.now();
@@ -196,5 +200,14 @@ public class Tenancy {
 
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    // getter/setter
+    public String getEndReason() {
+        return endReason;
+    }
+
+    public void setEndReason(String endReason) {
+        this.endReason = endReason;
     }
 }
