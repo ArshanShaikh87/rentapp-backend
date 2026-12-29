@@ -135,4 +135,15 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.INTERNAL_SERVER_ERROR,
                 "Something went wrong on our side. Please try again in a moment.");
     }
+
+    @ExceptionHandler(TenancyAlreadyOccupiedException.class)
+    public ResponseEntity<String> tenancyAlreadyOccupiedException(TenancyAlreadyOccupiedException ex) {
+        return error(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(TenantAlreadyHasActiveTenancyException.class)
+    public ResponseEntity<String> tenantAlreadyHasActiveTenancyException(
+            TenantAlreadyHasActiveTenancyException ex){
+        return error(HttpStatus.CONFLICT, ex.getMessage());
+    }
 }
